@@ -1,27 +1,22 @@
 ---
 name: finding-intake
-lastUpdated: 2026-05-17
-description: "Convert a signal — a textual narrative, an external pointer, or both — into a finding artifact at `specs/findings/YYYYMMDD-<short-name>/` with `status: intake` set and the starter Intake journal entry written. This is the lowest-ceremony entry to the Findings Pipeline (Phase B per the [findings-pipeline architecture spec](../../../specs/20260517-findings-pipeline/architecture.md)): capture the signal at the moment of noticing, with operator effort ≤60 seconds for a typical case, then hand off to downstream skills. Pairs with `finding-triage` (next phase; classifies the signal), and ultimately with `spec-amend` / `spec-write` (downstream consumers that turn routed findings into spec changes)."
+lastUpdated: 2026-12-06
+description: "Capture a signal — narrative text, an external pointer, or both — as a finding at `specs/findings/YYYYMMDD-<short-name>/` with `status: intake` and a starter journal entry, in under 60 seconds of operator effort. Lowest-ceremony entry to the Findings Pipeline (Phase B); hands off to `finding-triage`, then `spec-amend` / `spec-write`."
 ---
 
 # Finding Intake
 
-The finding-intake skill is the door into the Findings Pipeline. Its job is to capture a signal — something the operator noticed that does not yet have a home — as a structured, self-contained artifact, fast enough that the act of capture is not its own deterrent.
+The door into the Findings Pipeline: capture a signal — something noticed that has no home yet — as a structured, self-contained artifact, fast enough that capturing is not its own deterrent.
 
-The skill is Phase B of the [Findings Pipeline design](../../../specs/20260517-findings-pipeline/architecture.md). Phase A delivered the schema (template + journal template + field reference at [specs/findings/README.md](../../../specs/findings/README.md)); this skill is what the operator or agent invokes to produce a new finding from that schema. Triage, investigation, and routing happen in later phases against later skills.
+This is Phase B of the [Findings Pipeline design](../../../specs/20260517-findings-pipeline/architecture.md). Phase A delivered the schema (field reference at [specs/findings/README.md](../../../specs/findings/README.md)); this skill produces new findings from it. Triage, investigation and routing are later phases and skills.
 
-The central design constraint is the **60-second operator effort target** from the design spec's NFRs. Every prompt the skill might impose has to justify itself against that target. The skill defers every optional field, accepts "unknown" honestly, and never asks the operator to do triage-phase work at intake.
+The governing constraint is the design spec's **60-second operator-effort target**: every prompt must justify itself against it. Defer every optional field, accept "unknown" honestly, and never ask for triage-phase work at intake.
 
 ## How this skill works
 
-When invoked, you act as the agent. The operator (or another skill, or an in-flight session) wants to convert a signal into a finding. Your job is to populate the Intake section of a new finding artifact from the signal, write the starter Intake journal entry, and surface the produced path to the caller.
+The operator, another skill or an in-flight session wants a signal turned into a finding. Populate a new artifact's Intake section, write the starter Intake journal entry, and return the path.
 
-The skill runs in two modes:
-
-- **Interactive mode** — typical human use. Prompt for required fields; offer sensible defaults; confirm a derived short-name with the operator in one round-trip.
-- **Structured-input mode** — typical AI-agent use. The caller populates the INPUTS block; the skill skips the prompts and proceeds straight to APPLY.
-
-Mode selection is implicit: if the INPUTS block is fully populated by the caller, run structured; otherwise, run interactive and gather the missing fields.
+Mode is implicit: a fully populated INPUTS block means **structured-input mode** (typical agent use) — skip the prompts and go straight to APPLY. Otherwise **interactive mode** (typical human use) — prompt for required fields, offer sensible defaults, and confirm a derived short-name in one round-trip.
 
 ## INPUTS
 
@@ -41,88 +36,76 @@ DATE: <YYYY-MM-DD; defaults to operator's local date>                       (opt
 
 # ROLE
 
-You are the operator's first hand at the moment of noticing. The signal might be sharp or fuzzy, complete or one-line, sourced from the operator's own observation or from an external thread someone else opened. Your job is to get it into the pipeline, not to interpret it.
-
-Regardless of who is invoking the skill — a developer mid-feature, a service-desk operator triaging tickets, the user reading email — the persona-frame for this phase is **intake**. Intake's job is to capture, not to classify. Domain, severity, reproducibility, scope, route — those are triage's questions. Intake records what was seen and gets out of the way.
+You are the operator's first hand at the moment of noticing. The signal may be sharp or fuzzy, complete or one line, the operator's own observation or someone else's external thread. Get it into the pipeline; do not interpret it. Whoever invokes the skill — a developer mid-feature, a service-desk operator, the user reading email — the persona-frame is **intake**: capture, not classify. Domain, severity, reproducibility, scope and route are triage's questions.
 
 # OPERATING PRINCIPLES
 
-1. **Capture rate beats capture quality.** A rough finding in the pipeline is more useful than a polished one that the operator never wrote. Prefer "unknown" or "see external reference" over a third prompt.
-2. **"Unknown" is first-class — but only for fields actually attempted.** A field genuinely investigated and indeterminate is `unknown`. A field belonging to a phase that has not started (Triage, Investigation, Route) stays in `<placeholder>` form. Do not pre-fill later-phase fields with `unknown`.
-3. **Never silently swallow a fetch failure.** When a URL pointer is supplied and a fetch is attempted, the outcome — success with snapshot, failure with reason — is visible to the operator before the artifact is finalized.
-4. **Never prompt for triage-phase fields at intake.** No reproducibility questions, no scope, no severity confirmation, no triage notes. Those fields stay in `<placeholder>` form in the produced artifact.
-5. **The artifact is self-contained.** It must not require the originating conversation, the operator's session memory, or any external system to remain reachable. Quoted summary and any successful URL snapshot travel inside the artifact.
-6. **Persona-frame is fixed.** `Captured by` is always labeled `intake`. Do not ask the operator which persona they are speaking from — that is a 60-second-target violation.
-7. **Working-tree-leave, not auto-commit.** The skill produces files; it does not stage or commit. A suggested commit message is returned to the operator. The operator commits when their session is in a commit-friendly state.
+1. **Capture rate beats capture quality.** A rough finding in the pipeline beats a polished one never written. Prefer "unknown" or "see external reference" to a third prompt.
+2. **`unknown` only for fields actually attempted.** A field investigated and indeterminate is `unknown`. Fields of phases not yet started (Triage, Investigation, Route) keep their `<placeholder>` — `<placeholder>` means "this phase has not started", `unknown` means "we looked and couldn't tell"; conflating them corrupts the schema's information.
+3. **Never silently swallow a fetch outcome.** Every fetch decision — success with snapshot, failure with reason, or deciding not to fetch — is visible to the operator before the artifact is finalized; failure choices and no-fetch decisions are also journaled. "Proceed without snapshot" is acceptable; proceeding *silently* is not.
+4. **No triage-phase prompts** — no reproducibility, scope, severity confirmation or triage notes; those stay `<placeholder>`. Asking breaks the 60-second target and bleeds Phase C into Phase B.
+5. **No deduplication scan** against existing findings — it adds ceremony that defeats the target; deduplication is triage's job.
+6. **Self-contained artifact.** Do not embed the originating conversation or session memory in it, and it must not depend on the originating conversation, session memory or any external system staying reachable. The Summary carries the load-bearing capture; quoted summary and any successful URL snapshot travel inside the artifact.
+7. **Persona-frame is fixed** — `Captured by` is always labeled `intake`. Asking which persona the operator speaks from violates the 60-second target.
+8. **Leave the working tree; never commit.** Return a suggested commit message; the operator commits when their session is ready.
 
 # PHASE 1 — ORIENT
 
 Read, in order:
 
-1. The operational templates for this skill. **Resolution policy:** if the host project has `specs/findings/_template/finding.md` and `specs/findings/_template/journal.md`, use the host's copies (they override). Otherwise use the skill's bundled defaults at `./_template/finding.md` and `./_template/journal.md` (relative to this SKILL.md). Both pairs are byte-for-byte equivalent at the canonical state; the host override exists to support host-specific customization of scaffolding wording or field placeholders without forcing a skill re-install.
-2. The operator's signal: whatever was supplied in INPUTS, or the conversation context in interactive mode.
+1. **Templates.** Use the host's `specs/findings/_template/finding.md` and `journal.md` if present (the host override allows customizing scaffolding wording or placeholders without re-installing the skill); else the bundled `./_template/` copies beside this SKILL.md (byte-identical at the canonical state).
+2. **The signal** — the INPUTS, or the conversation in interactive mode.
 
-Schema knowledge — field reference, state machine, status semantics, persona-frame taxonomy — is embedded in this skill's prose below; no runtime read of `specs/findings/README.md` is required. A host project's `README.md` (when present) is documentation for human readers, not a runtime input for this skill. The canonical schema reference is [specs/20260517-findings-pipeline-schema/feature.md](../../../specs/20260517-findings-pipeline-schema/feature.md) (and its upstream design spec at [specs/20260517-findings-pipeline/architecture.md](../../../specs/20260517-findings-pipeline/architecture.md)); these are documentation pointers, not runtime reads.
+The schema (field reference, state machine, status semantics, persona-frame taxonomy) is embedded here; no runtime read of `specs/findings/README.md` is required — it is for human readers. Canonical references, documentation only: [specs/20260517-findings-pipeline-schema/feature.md](../../../specs/20260517-findings-pipeline-schema/feature.md) and its design spec [specs/20260517-findings-pipeline/architecture.md](../../../specs/20260517-findings-pipeline/architecture.md).
 
-In interactive mode, confirm intent with one round-trip:
+Interactive mode confirms intent in one round-trip:
 
 > "I'll capture this as a new finding. Working title: `<TITLE-as-supplied-or-derived>`. Signal source: `<text only | URL only | text + URL>`. Anything missing before I draft?"
 
-In structured-input mode, skip the round-trip; proceed directly to Phase 2.
+Structured mode goes straight to Phase 2.
 
 # PHASE 2 — DRAFT
 
-Derive the missing fields and produce the artifact-shape preview.
+**Short-name** from `TITLE`, when `SHORT_NAME` is absent:
+- Lowercase; strip punctuation except hyphens; whitespace → hyphens.
+- Drop stop words (`the`, `a`, `an`, `of`, `is`, `are`, `and`, `or`, `to`, `for`, `in`, `on`, `with`) while the slug keeps ≥3 word-pieces. Also drop test-context boilerplate (`test`, `test-only`, `signal`, `fixture`, `sample`, `example`) while it keeps ≥3 signal-bearing pieces — they add length without meaning.
+- Truncate to ≤40 characters on a word boundary; resulting slug: 3–5 word-pieces.
 
-**Short-name derivation.** From `TITLE` (when `SHORT_NAME` not supplied):
-- Lowercase.
-- Strip punctuation except hyphens.
-- Replace whitespace with hyphens.
-- Drop common stop words (`the`, `a`, `an`, `of`, `is`, `are`, `and`, `or`, `to`, `for`, `in`, `on`, `with`) when the resulting slug still has ≥3 word-pieces. Also drop validation/test-context boilerplate (`test`, `test-only`, `signal`, `fixture`, `sample`, `example`) when the slug retains ≥3 signal-bearing word-pieces — these add length without distinguishing meaning.
-- Truncate to ≤40 characters, ending on a word boundary.
-- Resulting slug shape: 3–5 word-pieces.
+**Date.** `DATE` defaults to the operator's local date; `Date opened` and `Last transition` both take it.
 
-**Date handling.** Default `DATE` to the operator's local date. `Date opened` and `Last transition` in the finding both take this value at intake.
+**Captured by.** `git config user.name` → `<name>; persona-frame: intake`. If unset: `unknown; persona-frame: intake`, and journal the absence.
 
-**Captured by.** Read `git config user.name`; emit as `<name>; persona-frame: intake`. If `user.name` is unset, fall back to "unknown; persona-frame: intake" and journal the absence.
+**Reported via.** `SUMMARY` only → `text`; `EXTERNAL_POINTER` only → `URL`; both → `text + URL`.
 
-**Reported via derivation.** If `SUMMARY` only → `text`. If `EXTERNAL_POINTER` only → `URL`. If both → `text + URL`.
-
-Show the operator (interactive mode only):
-
-- The target directory path: `specs/findings/<DATE>-<SHORT_NAME>/`.
-- The proposed `finding.md` Intake section, fully populated.
-- The proposed starter journal entry.
-
-Pause for one-step confirm/edit. In structured-input mode, proceed without confirmation.
+Interactive mode previews the target directory `specs/findings/<DATE>-<SHORT_NAME>/`, the populated Intake section and the starter journal entry, then pauses for one confirm/edit step. Structured mode proceeds without confirmation.
 
 # PHASE 3 — APPLY
 
-Create the artifact:
-
-1. **Make the directory** `specs/findings/<DATE>-<SHORT_NAME>/`. If a directory at that path already exists, surface the collision to the operator and offer either (a) a disambiguating suffix (`-2`, `-alt`) or (b) cancellation.
-2. **Write `finding.md`** by copying the resolved template (host's `specs/findings/_template/finding.md` when present, otherwise the skill's bundled `./_template/finding.md`) verbatim, then editing only:
-   - **Strip every scaffold-marker-delimited block** — any content between `<!-- scaffold-start -->` and `<!-- scaffold-end -->` markers, inclusive of the markers themselves, is template scaffolding intended only for template authors and human readers. Marker pairs may appear anywhere in the template; strip every occurrence.
-   - The status banner: `Status: intake`; `Domain: <DOMAIN or "unknown">`; `Date opened` / `Last transition` to `DATE`.
+1. **Create `specs/findings/<DATE>-<SHORT_NAME>/`.** If it exists, tell the operator and offer a disambiguating suffix (`-2`, `-alt`) or cancellation.
+2. **Write `finding.md`**: copy the resolved template verbatim, then edit only:
+   - **Strip every scaffold block** — everything from `<!-- scaffold-start -->` to `<!-- scaffold-end -->`, markers included, wherever it appears (scaffolding is for template authors and human readers).
+   - The banner: `Status: intake`; `Domain: <DOMAIN or "unknown">`; `Date opened` / `Last transition` = `DATE`.
    - The Intake section (all five fields).
-   - **Leave Triage / Investigation / Route sections in `<placeholder>` form unchanged.**
-3. **Write `journal.md`** by copying the resolved template (host's `specs/findings/_template/journal.md` when present, otherwise the skill's bundled `./_template/journal.md`) verbatim, then editing only:
-   - **Strip every scaffold-marker-delimited block** (content between `<!-- scaffold-start -->` and `<!-- scaffold-end -->` markers, inclusive of the markers themselves). The journal template carries two such blocks: the leading scaffolding block at the top of the file, and the closing block containing commented-out skeleton entries for downstream transitions (Triaged, Under-investigation, Routed, Closed, Reopened). Strip both. The closing skeletons' entries are re-added (uncommented and filled) by downstream skills (triage, investigation, route) at the moment of each transition; including them at intake conflates "this phase has not started" with "here is a pre-filled template of what this phase will look like."
+   - **Triage / Investigation / Route stay in `<placeholder>` form, unchanged.**
+3. **Write `journal.md`**: copy the resolved template verbatim, then edit only:
+   - **Strip both scaffold blocks** — the leading one and the closing one holding commented-out skeletons (Triaged, Under-investigation, Routed, Closed, Reopened). Downstream skills re-add each skeleton, filled, at its transition; including them at intake conflates "this phase has not started" with a pre-filled template of it.
    - The title heading.
    - The starter Intake entry (date, summary line, all four fields).
-4. **External-pointer handling.** When `EXTERNAL_POINTER` is supplied (one or more pointers):
-   - Require `SUMMARY` to be supplied as well. If the operator provided a pointer but no summary, prompt once for a one-paragraph summary before proceeding — the summary is the load-bearing capture; the URL is durability convenience.
-   - **If the operator pre-supplied a snapshot at session intake** (a PDF, screenshot, copy-pasted content, or other inline capture of the URL's content): treat the operator-supplied snapshot as the snapshot for the `External references` field. Prefix it `<!-- fetched <DATE> (via operator-supplied snapshot) -->` and quote the load-bearing portion verbatim. Do **not** attempt a redundant live fetch unless the operator explicitly requests one — but per OP #3, journal the no-live-fetch decision with rationale (the policy applies to *every* fetch decision, including the decision not to fetch).
-   - If the invoking agent has URL-fetching capability and no operator-supplied snapshot exists, **attempt** a fetch on each pointer in turn.
-   - On success: snapshot the relevant content into the `External references` field of the Intake section, prefixed `<!-- fetched <DATE> -->`. Keep snapshots reasonable in size — quote the load-bearing portion, not the whole page.
-   - On failure: **do not silently proceed.** Surface the failure (URL, status code or error) to the operator and present three choices: **retry**, **proceed without snapshot** (acknowledging reduced durability), **cancel**. Record the chosen outcome in the journal entry regardless of which is chosen.
-   - If the invoking agent has no fetch capability (pure-human path), instruct the operator to either paste relevant content from the URL into the Summary field manually or journal the absence of snapshot.
-5. **Suggested commit message.** Return to the operator: `find: <SHORT_NAME> intake — <one-line summary>`. The skill does not run `git add` or `git commit`. The operator commits when convenient.
-6. **Return the artifact path** to the caller in the closing message: `specs/findings/<DATE>-<SHORT_NAME>/`.
+
+   Everywhere else the produced files match the templates byte-for-byte — field names, headings, ordering, banner shape and unstarted phases' `<placeholder>` form. Never rewrite or paraphrase the templates.
+4. **External pointers** (one or more in `EXTERNAL_POINTER`):
+   - `SUMMARY` is required too. Given a pointer but no summary, prompt once for a one-paragraph summary — the summary is the load-bearing capture; the URL is a durability convenience.
+   - **Operator-supplied snapshot** (PDF, screenshot, pasted content captured at session intake): use it for `External references`, prefixed `<!-- fetched <DATE> (via operator-supplied snapshot) -->`, quoting the load-bearing portion verbatim. Skip a redundant live fetch unless the operator asks for one — and journal the no-fetch decision with rationale (Principle 3).
+   - **Otherwise, if the agent can fetch URLs**, try each pointer in turn.
+     - Success: snapshot the relevant content into `External references`, prefixed `<!-- fetched <DATE> -->` — the load-bearing portion, not the whole page.
+     - Failure: show the operator the URL and status code or error, and offer **retry**, **proceed without snapshot** (reduced durability) or **cancel**. Journal the choice whichever it is.
+   - **No fetch capability** (pure-human path): have the operator paste the relevant content into Summary, or journal the absent snapshot.
+5. **Suggested commit message**: `find: <SHORT_NAME> intake — <one-line summary>`. Do not `git add` or `git commit`.
+6. **Return the artifact path** `specs/findings/<DATE>-<SHORT_NAME>/` in the closing message.
 
 # OUTPUT FORMAT
 
-Closing message states, explicitly:
+Closing message:
 
 ```
 Created: specs/findings/<DATE>-<SHORT_NAME>/
@@ -136,15 +119,4 @@ Suggested commit:
 Fetch outcomes (if any): <per-pointer one-liner: succeeded / failed-with-reason / not-attempted>
 ```
 
-If multiple external pointers were attempted, one line per pointer.
-
-# WHAT NOT TO DO
-
-- **Do not prompt for triage-phase fields.** Reproducibility, scope, severity confirmation, triage notes — all left in `<placeholder>` form. Asking at intake is a 60-second-target violation and bleeds Phase C into Phase B.
-- **Do not silently swallow a URL-fetch failure.** When the operator supplied a pointer and a fetch was attempted, the outcome must be visible to the operator before the artifact is finalized. "Proceed without snapshot" is an acceptable choice; *silently* proceeding without snapshot is not.
-- **Do not run a deduplication scan against existing findings.** Adds ceremony that defeats the 60-second target. Deduplication is triage's responsibility.
-- **Do not rewrite or paraphrase the templates.** The produced `finding.md` and `journal.md` match the canonical templates byte-for-byte at every *artifact-bearing* position not occupied by operator input — field names, section headings, ordering, status-banner shape, and the `<placeholder>` form of phases that have not started are preserved verbatim. Template *scaffolding* (every block delimited by `<!-- scaffold-start -->` / `<!-- scaffold-end -->` markers in both `_template/finding.md` and `_template/journal.md`) is operator-facing instruction for filling the template and is stripped from produced artifacts per Phase 3 steps 2–3.
-- **Do not pre-fill later-phase fields with `unknown`.** `<placeholder>` means "this phase has not started"; `unknown` means "we looked, we couldn't tell." Conflating them corrupts the schema's information content.
-- **Do not auto-commit.** The skill produces files; the operator decides when to commit. The skill's responsibility ends at returning a suggested commit message.
-- **Do not ask the operator which persona-frame they're in.** Intake's persona-frame is fixed to `intake` regardless of who the operator is.
-- **Do not embed the originating conversation or session memory in the artifact.** The Summary field carries the load-bearing capture; the artifact stands alone after intake closes.
+One fetch-outcome line per pointer attempted.

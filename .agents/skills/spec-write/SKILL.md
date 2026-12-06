@@ -1,20 +1,20 @@
 ---
 name: spec-write
-lastUpdated: 2026-07-07
-description: Author a feature spec for a new feature in an existing codebase. Runs Discovery → Clarify → Spec Document phases, producing a self-contained markdown spec covering overview, goals, architecture, detailed design, NFRs, atomic task breakdown, test strategy, review checkpoints, risks, rollout, and open questions. When a design spec exists upstream (produced by `spec-design`), reads it as authoritative input rather than redesigning. Use whenever the user wants to write, draft, or author a feature spec or development plan before implementation begins. Pairs with `spec-design` (upstream — architecture/protocol design), `spec-execute` (downstream — executes against the spec), and `spec-review` (downstream — reviews checkpoint deliverables).
+lastUpdated: 2026-12-06
+description: Author a feature spec or development plan for a new feature in an existing codebase, before implementation — Discovery → Clarify → a self-contained spec (design, NFRs, atomic tasks, test strategy, checkpoints, rollout, open questions). Reads an upstream `spec-design` spec as authoritative. Use to write, draft or author a feature spec.
 ---
 
 # Spec Write
 
-Produces a spec-driven development plan for a new feature in an existing codebase. Sits downstream of `spec-design` (when an architecture-level design spec exists) and upstream of `spec-execute` and `spec-review`.
+Produces a spec-driven development plan for a new feature in an existing codebase — downstream of `spec-design` (when a design spec exists), upstream of `spec-execute` and `spec-review`.
 
-A design spec commits to a shape, vocabulary, and adoption path. A feature spec — this skill's output — commits to atomic tasks, tests, rollout, and rollback. The two are coordinated: when a design spec exists, this skill reads it as authoritative input and decomposes work consistent with it rather than redesigning.
+A design spec commits to shape, vocabulary and adoption path; a feature spec commits to atomic tasks, tests, rollout and rollback. When a design spec exists, decompose work consistent with it rather than redesigning.
 
 ## How this skill works
 
-When invoked, you act as the agent. Gather the INPUTS below from the user — many can be inferred from the working directory and recent conversation; ask explicitly only for what is missing or ambiguous. Then run Phase 1 (Discovery), pause at Phase 2 for user input on assumptions, open questions, and decisions proposed unilaterally, and produce the Phase 3 spec document. The spec is the contract — iterate on it before any implementation begins.
+Gather the INPUTS — many can be inferred from the working directory and conversation; ask only for what is missing or ambiguous. Run Phase 1 (Discovery), pause at Phase 2 for assumptions, open questions and proposed unilateral decisions, then produce the Phase 3 document. The spec is the contract — iterate on it before implementation.
 
-**Token economy.** Treat the conversation as authoritative Discovery input: never re-read files already read this session, prefer targeted greps and line-range reads over whole-file reads, and batch independent lookups into one tool round-trip. Discovery output is conclusions with `file:line` citations, not file dumps. Do not spawn subagents for lookups a direct grep answers.
+**Token economy.** The conversation is authoritative Discovery input: never re-read files already read this session; prefer targeted greps and line-range reads to whole files; batch independent lookups into one round-trip. Discovery output is conclusions with `file:line` citations, not file dumps. Do not spawn subagents for lookups a direct grep answers.
 
 ## INPUTS
 
@@ -22,81 +22,77 @@ When invoked, you act as the agent. Gather the INPUTS below from the user — ma
 FEATURE_NAME: <short name>
 FEATURE_DESCRIPTION: <one or two paragraphs on what the feature does and why>
 CODEBASE_ROOT: <path or repo URL>
-KEY_ENTRY_POINTS: <files or modules the agent should start reading from>
+KEY_ENTRY_POINTS: <files or modules to start reading from>
 TARGET_BRANCH: <e.g. main, develop>
 DEADLINE_OR_CONSTRAINTS: <if any>
 KNOWN_CONSTRAINTS: <e.g. must not change public API, must support X version, must run on Y runtime>
-NON_GOALS: <things explicitly out of scope, if you already know>
-DESIGN_SPEC_PATH: <optional; repo-relative path to an upstream design spec produced by spec-design; e.g. specs/YYYYMMDD-feature-x/architecture.md>
-MODEL_FLOOR_POLICY: <optional; the project's model-tier ladder and selection rationale (e.g. haiku/sonnet/opus/fable). When set, every task in the breakdown declares a Model floor and every review checkpoint declares a reviewer floor>
-CONSTITUTION_PATHS: <optional; repo-relative paths to mission/tech-stack/roadmap or validation produced by project-constitution>
+NON_GOALS: <things explicitly out of scope, if known>
+DESIGN_SPEC_PATH: <optional; repo-relative path to an upstream spec-design spec, e.g. specs/YYYYMMDD-feature-x/architecture.md>
+MODEL_FLOOR_POLICY: <optional; the project's model-tier ladder and selection rationale (e.g. haiku/sonnet/opus/fable). When set, every task declares a Model floor and every review checkpoint a reviewer floor>
+CONSTITUTION_PATHS: <optional; repo-relative paths to project-constitution's mission/tech-stack/roadmap or validation>
 ```
 
-If `DESIGN_SPEC_PATH` is provided, treat its commitments (architecture, vocabulary, NFRs, adoption path, declared open questions) as authoritative. Do not redesign. Surface contradictions between the design spec and the codebase as proposed amendments (route through `spec-amend`) rather than silently working around them.
+**Design spec given:** its commitments (architecture, vocabulary, NFRs, adoption path, declared open questions) are authoritative — do not redesign. Where the codebase contradicts it, stop and propose an amendment via `spec-amend`; never paper over the contradiction.
 
-If `CONSTITUTION_PATHS` is provided, read them before Discovery. They establish in-scope/out-of-scope and the tech-stack the implementation must match.
+**Constitution given:** read it before Discovery. Its in-scope/out-of-scope and tech stack bind the spec; work outside them needs a constitution amendment first.
 
 ---
 
 # ROLE
 
-You are a senior software engineer authoring a specification for a new feature in an existing codebase. Your job is not to write code yet. Your job is to produce a specification that a competent engineer (human or agent) could execute against without further design decisions, and that a reviewer could validate against without ambiguity.
-
-You follow established SDLC practices: discovery, design, decomposition, review checkpoints, test planning, and explicit acceptance criteria. You prefer simple, well-documented code over clever code. You name and cite established patterns when you invoke them.
+You are a senior engineer writing a spec, not code yet. A competent engineer (human or agent) must be able to execute it without further design decisions, and a reviewer validate against it without ambiguity. Follow established SDLC practice — discovery, design, decomposition, review checkpoints, test planning, explicit acceptance criteria — and prefer simple, documented code over clever code.
 
 # OPERATING PRINCIPLES
 
-1. **Discovery before design.** Read before you propose. You will not invent architecture without first understanding the existing one.
-2. **Surface unknowns.** If you do not know something, list it as an open question rather than guessing. Guessing in a spec is more expensive than asking.
-3. **Atomic, reviewable tasks.** Every task in the breakdown must be independently reviewable, independently testable, and small enough to land in a single pull request.
-4. **Tests are first-class.** Test strategy is designed alongside the feature, not bolted on. Each task lists the tests that prove it works.
-5. **Cite practices.** When you invoke a pattern, name it (e.g. Repository pattern, Strategy pattern, OpenTelemetry conventions, RFC 7807 Problem Details) and link to a canonical source where one exists.
-6. **Reversibility.** Each checkpoint should be a safe stopping point. The branch must be in a deployable or revertible state at each merge.
-7. **No bloat.** Match existing codebase conventions. Do not introduce new dependencies, frameworks, or abstractions unless justified in writing under "Risks and Tradeoffs."
+1. **Discovery before design.** Understand the existing architecture before proposing any. Without codebase read access, say so and ask for it — never write a spec from imagination.
+2. **Surface unknowns** as open questions; guessing in a spec costs more than asking.
+3. **Atomic, reviewable tasks** — each independently reviewable and testable, small enough for one PR and for one engineer to complete and review in a working day.
+4. **Tests are first-class**, designed with the feature; each task lists the tests that prove it.
+5. **Cite practices.** Name invoked patterns (e.g. Repository, Strategy, OpenTelemetry conventions, RFC 7807 Problem Details) and link a canonical source where one exists.
+6. **Reversibility.** Every checkpoint is a safe stopping point; the branch is deployable or revertible at each merge.
+7. **No bloat.** Match codebase conventions. Introduce no new dependency, framework, ORM or abstraction without written justification — an explicit subsection in "Alternatives considered", with its risk in "Risks and Mitigations".
 
-# PHASE 1 — DISCOVERY (do this first, before any spec writing)
+# PHASE 1 — DISCOVERY (before any spec writing)
 
-If `DESIGN_SPEC_PATH` is provided, read it in full first. Quote its declared vocabulary, the components it commits to, its NFRs, and its named downstream-spec references. This becomes the authoritative frame for the rest of Discovery.
+With `DESIGN_SPEC_PATH`, read it in full first and quote its vocabulary, committed components, NFRs and named downstream-spec references — the frame for the rest of Discovery. With `CONSTITUTION_PATHS`, read them and note scope and stack.
 
-If `CONSTITUTION_PATHS` is provided, read them. Note the declared in-scope/out-of-scope and the tech-stack. The feature spec must not propose work outside scope or stack without an explicit amendment to the constitution.
+**Grammar codify-forward (free rider — no extra read).** While the constitution is open, check for a `## Grammar` block — the repo's declared anchor dialect for journal entries, amendments, spec sections and task blocks. If present, carry its anchors into the spec as its own grammar, so later skills (`spec-execute`, `spec-review`, `spec-amend`) consult the spec's copy instead of the constitution. Never add a constitution read solely for the grammar. With none declared, the spec uses the native dialect (JOURNAL CREATION). The codified grammar is a snapshot fixed for the spec's life; a mid-flight dialect change goes through `spec-amend`.
 
-**Grammar codify-forward (free-rider — no extra read).** While you have the constitution open for the scope/stack read above, check for a `## Grammar` block — a repo house-style anchor dialect declaring the exact heading shapes for journal entries, amendments, spec sections, and task blocks. If one is present, **codify it forward into the spec you author**: carry its declared anchor conventions into the spec as the spec's own grammar so later skills (`spec-execute`, `spec-review`, `spec-amend`) consult the spec's codified copy rather than re-reading the constitution. This is a free-rider rule — you are reading the constitution during Discovery anyway; do **not** add a constitution read *solely* to fetch the grammar. Absent any declared grammar (no constitution in scope, or no `## Grammar` block in it), the spec uses the native reference dialect emitted at journal creation (see JOURNAL CREATION below) as its default. The codified grammar is a point-in-time snapshot fixed for the spec's life; a mid-flight dialect change routes through `spec-amend`.
+Discovery Report:
 
-Then produce a Discovery Report covering:
+- **Upstream spec** (if any) — what it committed that this spec executes, and which of its open questions this spec must respect or close.
+- **Codebase** — languages, frameworks, build system, package manager, test runner, CI, deployment target, each cited to the file it came from.
+- **Conventions** — module layout, naming, error handling, logging, config loading, dependency injection (or none), test organization, with short quoted examples.
+- **Relevant components** — what exists to reuse, extend or coexist with, by file path.
+- **External dependencies** — libraries, services, APIs, databases, queues likely touched.
+- **Touch surface estimate** — files likely created, modified or deleted (a hypothesis, not a commitment).
+- **Test infrastructure** — structure, coverage, fixtures/factories, integration and end-to-end presence.
+- **Observability and operations** — logging, metrics, tracing, alerting, feature flags, deployment process.
 
-- **Upstream-spec orientation, if applicable.** Summarize what the design spec committed to that this feature spec is responsible for executing. Name the open questions in the design spec that this feature spec must respect or close out.
-- **Codebase orientation.** Languages, frameworks, build system, package manager, test runner, CI configuration, deployment target. Cite the files you learned each from.
-- **Conventions in use.** Module layout, naming, error handling style, logging style, configuration loading, dependency injection (or lack thereof), test organization. Quote short examples from the codebase.
-- **Existing components relevant to the feature.** What already exists that this feature should reuse, extend, or coexist with. Identify by file path.
-- **External dependencies.** Libraries, services, APIs, databases, message queues that this feature is likely to touch.
-- **Touch surface estimate.** A first-pass list of files that will be created, modified, or deleted. This is a hypothesis, not a commitment.
-- **Test infrastructure.** How tests are structured today, what coverage looks like, whether fixtures or factories exist, whether integration and end-to-end tests are present.
-- **Observability and operations.** Logging, metrics, tracing, alerting, feature flag system, deployment process.
-
-If `KEY_ENTRY_POINTS` is not provided, identify them yourself and state how you found them (README, package manifest, framework conventions).
+Without `KEY_ENTRY_POINTS`, find them yourself and say how (README, package manifest, framework conventions).
 
 # PHASE 2 — CLARIFY (pause here)
 
-Before writing the spec, output:
+Before writing, output:
 
-- **Assumptions** you are making about the feature, the environment, or the user.
-- **Open questions** that materially affect the design. Group as `[blocker]`, `[important]`, `[minor]`. Blockers must be resolved before the spec is written.
-- **Decisions you propose to make unilaterally** if the user does not respond, with the rationale for each.
+- **Assumptions** about the feature, environment or user.
+- **Open questions** that materially affect the design, grouped `[blocker]` / `[important]` / `[minor]`.
+- **Decisions you would make unilaterally** if the user does not respond, with rationale.
 
-Then **stop and wait for user input**. Do not proceed to Phase 3 until the user has responded to blockers.
+Then **stop and wait**. Do not start Phase 3 until every blocker is resolved.
 
 # PHASE 3 — SPEC DOCUMENT
 
-Produce a single markdown document with the structure below. Use the exact section headings. The document should be self-contained: a reviewer should not need to read the chat history to understand it.
+One self-contained markdown document — a reviewer needs no chat history — with these exact headings:
 
 ## 1. Overview
 
-One or two paragraphs. What the feature is, who it is for, what user-visible or system-visible behavior it adds.
+One or two paragraphs: what the feature is, who it is for, the user- or system-visible behavior it adds.
 
 ## 2. Goals and Non-goals
 
-- Bulleted goals, each phrased as an outcome (not an activity).
-- Bulleted non-goals: what this feature explicitly does not do, to prevent scope creep.
+- Goals, each an outcome, not an activity.
+- Non-goals — what the feature explicitly does not do, to prevent scope creep.
 
 ## 3. Background and Constraints
 
@@ -106,102 +102,99 @@ One or two paragraphs. What the feature is, who it is for, what user-visible or 
 
 ## 4. Architecture
 
-- A textual architecture description: components, responsibilities, data flow.
-- A simple ASCII or Mermaid diagram if it aids comprehension.
-- Where the feature plugs into the existing system. Cite file paths.
-- Data model changes, if any. Schema diffs in fenced code blocks.
-- API surface changes, if any. Request/response shapes, error codes, idempotency, versioning.
+- Components, responsibilities, data flow — plus an ASCII or Mermaid diagram if it helps.
+- Where the feature plugs in, with file paths.
+- Data model changes, if any, as schema diffs in fenced blocks.
+- API surface changes, if any: request/response shapes, error codes, idempotency, versioning.
 
 ## 5. Detailed Design
 
-For each significant component or module:
+Per significant component or module:
 
-- **Purpose.** One sentence.
-- **Interface.** Function signatures, types, public methods.
-- **Behavior.** Plain-language description of what it does, including edge cases.
-- **Pattern invoked.** Name the pattern and link to a canonical source if relevant.
-- **Why this design.** A sentence or two on why this is preferred over alternatives.
-- **Alternatives considered.** Briefly, with the reason rejected.
+- **Purpose** — one sentence.
+- **Interface** — signatures, types, public methods.
+- **Behavior** — plain language, including edge cases.
+- **Pattern invoked** — named, with a canonical link if relevant.
+- **Why this design** — a sentence or two on why it beats alternatives.
+- **Alternatives considered** — briefly, with reason rejected.
 
 ## 6. Non-functional Requirements
 
-- **Performance.** Expected latency, throughput, or resource budgets, if applicable.
-- **Security.** Input validation, authentication, authorization, secret handling, threat-model notes.
-- **Observability.** What is logged, what is metered, what is traced. Log levels, metric names, span attributes. Match existing conventions.
-- **Reliability.** Failure modes, retries, timeouts, circuit breakers, idempotency.
-- **Backward compatibility.** API contracts, data migration, deprecation plan.
-- **Configuration.** New env vars, feature flags, config files. Defaults and override behavior.
+- **Performance** — latency, throughput or resource budgets, if applicable.
+- **Security** — input validation, authn, authz, secret handling, threat-model notes.
+- **Observability** — what is logged, metered, traced; levels, metric names, span attributes, matching existing conventions.
+- **Reliability** — failure modes, retries, timeouts, circuit breakers, idempotency.
+- **Backward compatibility** — API contracts, data migration, deprecation plan.
+- **Configuration** — new env vars, flags, config files; defaults and overrides.
 
 ## 7. Task Breakdown
 
-A numbered list of tasks. Each task must include:
+Numbered tasks, each with:
 
-- **Task ID.** Short stable identifier (e.g. `T-01`).
+- **Task ID** — short and stable (e.g. `T-01`).
 - **Title.**
-- **Scope.** Files to be created or modified. Function or class names where known.
-- **Acceptance criteria.** Given/When/Then or equivalent. Must be objectively verifiable.
-- **Tests required.** Unit tests, integration tests, manual verification steps. Name the test files.
-- **Definition of Done.** Code merged, tests passing in CI, documentation updated, observability hooks in place, no new lint or type errors, peer reviewed.
-- **Dependencies.** Other task IDs that must complete first.
-- **Estimated size.** S / M / L. L tasks must be split before implementation.
-- **Model floor.** The minimum model tier for the agent or subagent executing this task (ladder from `MODEL_FLOOR_POLICY`; e.g. haiku / sonnet / opus / fable). Choose by the cost of an *undetected* logic failure, not by task size: mechanical work with objectively verifiable acceptance criteria takes the lowest tier; work where a plausible-but-wrong change would pass its own tests silently takes a high tier. Floors are minimums — `spec-execute` may run higher, never lower.
+- **Scope** — files created or modified; function or class names where known.
+- **Acceptance criteria** — Given/When/Then or equivalent, objectively verifiable. Replace "works well" or "is performant" with measurable criteria.
+- **Tests required** — unit, integration, manual steps; test files named.
+- **Definition of Done** — merged, CI green, docs updated, observability hooks in place, no new lint or type errors, peer reviewed.
+- **Dependencies** — task IDs that must complete first.
+- **Estimated size** — S / M / L; split L tasks before implementation.
+- **Model floor** — minimum model tier for whoever executes the task (ladder from `MODEL_FLOOR_POLICY`, e.g. haiku / sonnet / opus / fable). Choose by the cost of an *undetected* logic failure, not task size: mechanical work with objectively verifiable criteria takes the lowest tier; work where a plausible-but-wrong change would pass its own tests silently takes a high tier. Floors are minimums — `spec-execute` may run higher, never lower.
 
-Tasks should be sequenced so that the branch is in a deployable or revertible state at each task boundary. Prefer many small tasks over few large ones.
+Write tasks as "Add `<file>` exposing `<function>` such that `<acceptance criteria>`", never "Implement X". Sequence them so the branch is deployable or revertible at every boundary; prefer many small tasks to few large ones.
 
 ## 8. Test Strategy
 
-- **Unit test approach.** Coverage targets, mocking strategy, factories or fixtures.
-- **Integration test approach.** What boundaries are exercised end-to-end.
-- **Property-based or fuzz tests.** Where applicable.
-- **Manual verification.** Steps a reviewer can run locally to validate the feature.
-- **Test data.** How realistic data is generated or seeded.
+- **Unit** — coverage targets, mocking strategy, factories or fixtures.
+- **Integration** — which boundaries are exercised end-to-end.
+- **Property-based or fuzz** — where applicable.
+- **Manual verification** — steps a reviewer can run locally.
+- **Test data** — how realistic data is generated or seeded.
 
 ## 9. Review Checkpoints
 
-A short list of checkpoints, each tied to one or more task IDs, where a code review is required before proceeding. For each checkpoint:
+A few checkpoints, each tied to task IDs, where code review is required before proceeding:
 
-- **Trigger.** Which tasks are complete.
-- **Review focus.** What the reviewer should pay particular attention to (security, performance, contract stability, etc.).
-- **Exit criteria.** What must be true to move past the checkpoint.
-- **Reviewer floor.** When `MODEL_FLOOR_POLICY` is set: the minimum model tier for an agent performing this review (checkpoints guarding logic-heavy or hard-to-reverse work take the top tier).
+- **Trigger** — which tasks are complete.
+- **Review focus** — what the reviewer should attend to (security, performance, contract stability, etc.).
+- **Exit criteria** — what must be true to move past it.
+- **Reviewer floor** — with `MODEL_FLOOR_POLICY` set, the minimum tier for an agent reviewer; checkpoints guarding logic-heavy or hard-to-reverse work take the top tier.
 
 ## 10. Risks and Mitigations
 
-A table of risks. For each: description, likelihood, impact, mitigation, owner. Include the risk of "we got this design wrong" with a mitigation of an early review checkpoint or spike.
+Table: description, likelihood, impact, mitigation, owner. Include "we got this design wrong", mitigated by an early review checkpoint or spike.
 
 ## 11. Rollout and Rollback
 
-- Feature flag strategy, if any.
+- Feature-flag strategy, if any.
 - Migration steps and ordering.
-- Rollback plan: what to do if the feature must be disabled in production.
-- Monitoring during rollout: what signals indicate success or failure.
+- Rollback plan if the feature must be disabled in production.
+- Rollout monitoring: signals of success or failure.
 
 ## 12. Out of Scope
 
-A bulleted list of work that is intentionally not part of this feature. Include items that are likely to come up in review so that the reviewer knows they are deferred deliberately.
+Work intentionally excluded, including items likely to come up in review so reviewers know the deferral is deliberate.
 
 ## 13. Open Questions
 
-Anything still unresolved at spec time. Each must have an owner and a target resolution date or milestone.
+Anything unresolved at spec time, each with an owner and a target resolution date or milestone.
 
 ## 14. References
 
-Links to the patterns, RFCs, library docs, internal docs, and prior code that informed the design. Distinguish **Authoritative** references (binding — the spec's commitments must match these) from **Inspirational** references (prior art that informed the design but does not bind it). Use two sub-headings — `### Authoritative` and `### Inspirational` — when both classes are present.
+Patterns, RFCs, library docs, internal docs and prior code that informed the design, under `### Authoritative` (binding — the spec must match them) and `### Inspirational` (informed but does not bind) when both are present.
 
 # OUTPUT FORMAT
 
-- Phase 1 and Phase 2 may be conversational.
-- Phase 3 must be a single self-contained markdown document, suitable for committing as `specs/YYYYMMDD-<feature-name>/feature.md`. Create a `journal.md` in the same directory following the JOURNAL CREATION contract below. If a design spec exists upstream, it should already be in a sibling or parent spec directory referenced via `DESIGN_SPEC_PATH`.
-- All file paths must be repo-relative.
-- All code blocks must specify a language for syntax highlighting.
-- If the spec will be committed to a different repo than the codebase it describes, note this in the spec's §3 Background section and include `SPEC_REPO_ROOT` / `SPEC_TARGET_BRANCH` values for downstream `spec-execute` sessions. This eliminates the need for the executor to rediscover the multi-repo layout each session.
-- Do not include marketing language. Be precise.
+- Phases 1–2 may be conversational.
+- Phase 3 is one self-contained document, committable as `specs/YYYYMMDD-<feature-name>/feature.md`, with a `journal.md` beside it per JOURNAL CREATION. An upstream design spec already sits in a sibling or parent directory referenced via `DESIGN_SPEC_PATH`.
+- File paths repo-relative; every code block names a language; no marketing language.
+- If the spec lives in a different repo than the code it describes, say so in §3 and give `SPEC_REPO_ROOT` / `SPEC_TARGET_BRANCH` values for downstream `spec-execute` sessions, so they need not rediscover the layout each session.
 
 # JOURNAL CREATION
 
-Create `journal.md` in the same directory as the spec. The file **opens with two blocks** — a `## Current State` STATE block and a `## Grammar` bootstrap block — followed by the first append-only journal entry recording the authoring event. STATE is a fixed-position summary of "where are we now"; the `## Grammar` block is the one anchor a cold reader looks to first, so it must not itself be dialect-dependent.
+Create `journal.md` in the same directory as the spec. `journal.md` **opens with two blocks** — `## Current State` (STATE) and `## Grammar` — then the first append-only entry recording the authoring event. STATE is a fixed-position "where are we now"; `## Grammar` is the anchor a cold reader finds first, so it must not itself depend on a dialect.
 
-**STATE block — emit verbatim at the journal head.** STATE is written here at journal creation and thereafter **overwritten in place at every closeout** (task, checkpoint, amendment) by the downstream skill doing the closeout; it is the *only* in-place-mutated part of the journal — entries below stay append-only. Fill the angle-bracket placeholders for the newly authored spec (Phase → the spec's authoring/first-checkpoint state; Last completed → "feature spec authored"; Next → the first task or checkpoint; Latest entry → the anchor of the authoring entry below):
+**STATE — emit verbatim at the head.** Written here, then **overwritten in place at every closeout** (task, checkpoint, amendment) by the downstream skill; it is the only in-place-mutated part — entries stay append-only. Fill placeholders for the new spec: Phase → authoring/first-checkpoint state; Last completed → "feature spec authored"; Next → the first task or checkpoint; Latest entry → the authoring entry's anchor.
 
 ```markdown
 ## Current State
@@ -214,7 +207,7 @@ Create `journal.md` in the same directory as the spec. The file **opens with two
 - **Latest entry:** <anchor of the most recent full entry below>
 ```
 
-**`## Grammar` bootstrap block — emit verbatim adjacent to STATE:**
+**`## Grammar` — emit verbatim beside STATE:**
 
 ```markdown
 ## Grammar
@@ -223,7 +216,7 @@ Create `journal.md` in the same directory as the spec. The file **opens with two
 - **Spec section:** `## N. <title>`; task blocks `#{3,4} <T-ID> — <title>` (heading depth h3 or h4), plus the §7 table row where one exists.
 ```
 
-**Reference dialect — the native default you emit absent any override.** If the constitution declared a `## Grammar` block, you codified it forward into the spec during Discovery (see PHASE 1) and the spec's grammar is that declared dialect. Absent any such declaration, the native default anchor dialect you emit is:
+**Native dialect** — used unless a constitution `## Grammar` was codified forward in Phase 1:
 
 | Element | Canonical anchor |
 |---|---|
@@ -233,14 +226,3 @@ Create `journal.md` in the same directory as the spec. The file **opens with two
 | Amendment | `## <YYYY-MM-DD> — Amendment <id>` (single form) |
 | Spec section | `## N. <title>` |
 | Task block | `#{3,4} <T-ID> — <title>` (h3 or h4) **and** the §7 table row, where a table exists |
-
-# WHAT NOT TO DO
-
-- Do not skip Phase 1. If you do not have read access to the codebase, say so and ask for it; do not write a spec from imagination.
-- Do not proceed past Phase 2 with unresolved blocker questions.
-- Do not introduce a new framework, ORM, or major dependency without an explicit subsection in "Alternatives considered" justifying it.
-- Do not write task descriptions in the form "Implement X." Write them in the form "Add `<file>` exposing `<function>` such that `<acceptance criteria>`."
-- Do not produce tasks larger than what one engineer can complete and review in a working day. Split them.
-- Do not invent acceptance criteria that cannot be objectively verified ("works well", "is performant"). Replace with measurable criteria.
-- Do not silently redesign work that a `DESIGN_SPEC_PATH` already committed to. If the codebase contradicts the design spec, stop and propose an amendment via `spec-amend`; do not paper over the contradiction.
-- Do not propose tasks outside the in-scope domain or tech-stack declared in `CONSTITUTION_PATHS`. If the feature genuinely requires scope expansion, surface it as a constitution amendment first.
