@@ -30,7 +30,7 @@ Before implementing, read from disk — the same discipline an inline session us
 2. The task's full text and its Definition of Done, from `SPEC_PATH` at the section your brief names.
 3. The spec sections your brief references (constraints, conventions, background).
 4. The **latest journal entry** in `JOURNAL_PATH` — your handoff context and the exact format your own entry must match.
-5. The repo `CLAUDE.md`(s) named as the conventions pointer — the patterns your code must match.
+5. The repo `CLAUDE.md`(s) named as the conventions pointer — the patterns your code must match — and any doctrine file they point to.
 
 If the brief and the on-disk artifacts disagree materially, trust the artifacts and note the discrepancy in `SURPRISES`.
 

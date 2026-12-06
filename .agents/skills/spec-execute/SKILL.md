@@ -268,7 +268,7 @@ The worker starts cold and inherits nothing from the orchestrator's transcript; 
 - the referenced spec sections (quoted, or path + anchor);
 - the task's declared file list and Definition of Done;
 - the model floor being satisfied;
-- the conventions pointer (the repo's `CLAUDE.md`(s));
+- the conventions pointer (the repo's `CLAUDE.md`(s), plus any doctrine file they point to);
 - the receipt schema and its length cap (the receipt-schema support file, `receipt-schema.md`).
 
 The worker orients by reading the spec task and the latest journal entry from disk — the same Phase 1 discipline, scoped to one task. Workers do **not** invoke the `spec-*` skills: the Phase 4–6 rules they follow are carried in the worker agent definition (authored under `.agents/agents/`) and this section, so loading a full skill — with the orientation phases the orchestrator already ran — would re-import the very cost dispatch removes. Workers implement, verify the DoD with evidence, write the journal entry first-hand (the entity that ran the tests writes the record), and make the paired commits, all per the Phase 4–6 contracts above. Single delegation level: workers may not spawn further subagents.

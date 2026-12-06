@@ -196,7 +196,7 @@ When the operator sets `REVIEW_EXECUTION: dispatch`, this session runs as a thin
 
 **Reviewer floor.** Spawn the reviewer at the checkpoint's declared reviewer floor; the spawned model must meet or exceed it. If the checkpoint declares no reviewer floor, spawn at the coordinator's own model (or an operator-supplied model), never below. A floor that cannot be met is a stop — emit the model-floor cue and wait.
 
-**Reviewer brief.** The reviewer starts cold and inherits nothing from this session's transcript. The brief carries: `SPEC_PATH` and `JOURNAL_PATH` (plus `SPEC_REPO_ROOT` when multi-repo); `CHECKPOINT_ID` and its contract (quoted or path+anchor); `DIFF_RANGE`; `TASK_IDS_IN_SCOPE`; the reviewer floor being satisfied; the conventions pointer (the repo's `CLAUDE.md`(s)); and the Phase 7 verdict format. The reviewer orients from the artifacts on disk.
+**Reviewer brief.** The reviewer starts cold and inherits nothing from this session's transcript. The brief carries: `SPEC_PATH` and `JOURNAL_PATH` (plus `SPEC_REPO_ROOT` when multi-repo); `CHECKPOINT_ID` and its contract (quoted or path+anchor); `DIFF_RANGE`; `TASK_IDS_IN_SCOPE`; the reviewer floor being satisfied; the conventions pointer (the repo's `CLAUDE.md`(s), plus any doctrine file they point to); and the Phase 7 verdict format. The reviewer orients from the artifacts on disk.
 
 **Coordinator write-back.** On receiving the verdict, the coordinator performs Phase 8 unchanged, recording the reviewer's returned verdict block first-hand. The coordinator does not re-review or overrule findings; a disputed verdict is re-dispatched with an updated brief or escalated to the operator.
 
