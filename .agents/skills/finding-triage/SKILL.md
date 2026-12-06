@@ -1,7 +1,7 @@
 ---
 name: finding-triage
 lastUpdated: 2026-05-17
-description: Convert a finding at `status: intake` into a finding at `status: triaged` — or, when the route is obvious, transition it directly to `routed` / `closed` with skip-investigation rationale journaled. Triage produces *hard facts* about the finding's shape (reproducibility, scope, severity, domain confirmation) without opening the codebase. This is Phase C of the [Findings Pipeline](../../../specs/20260517-findings-pipeline/architecture.md). Pairs with `[[finding-intake]]` (upstream — produces the input artifact) and ultimately with `[[spec-amend]]` / `[[spec-write]]` (downstream Phase E consumers that turn routed findings into spec changes).
+description: "Convert a finding at `status: intake` into a finding at `status: triaged` — or, when the route is obvious, transition it directly to `routed` / `closed` with skip-investigation rationale journaled. Triage produces *hard facts* about the finding's shape (reproducibility, scope, severity, domain confirmation) without opening the codebase. This is Phase C of the [Findings Pipeline](../../../specs/20260517-findings-pipeline/architecture.md). Pairs with `[[finding-intake]]` (upstream — produces the input artifact) and ultimately with `[[spec-amend]]` / `[[spec-write]]` (downstream Phase E consumers that turn routed findings into spec changes)."
 ---
 
 # Finding Triage

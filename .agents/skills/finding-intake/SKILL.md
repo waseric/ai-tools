@@ -1,7 +1,7 @@
 ---
 name: finding-intake
 lastUpdated: 2026-05-17
-description: Convert a signal — a textual narrative, an external pointer, or both — into a finding artifact at `specs/findings/YYYYMMDD-<short-name>/` with `status: intake` set and the starter Intake journal entry written. This is the lowest-ceremony entry to the Findings Pipeline (Phase B per the [findings-pipeline architecture spec](../../../specs/20260517-findings-pipeline/architecture.md)): capture the signal at the moment of noticing, with operator effort ≤60 seconds for a typical case, then hand off to downstream skills. Pairs with `finding-triage` (next phase; classifies the signal), and ultimately with `spec-amend` / `spec-write` (downstream consumers that turn routed findings into spec changes).
+description: "Convert a signal — a textual narrative, an external pointer, or both — into a finding artifact at `specs/findings/YYYYMMDD-<short-name>/` with `status: intake` set and the starter Intake journal entry written. This is the lowest-ceremony entry to the Findings Pipeline (Phase B per the [findings-pipeline architecture spec](../../../specs/20260517-findings-pipeline/architecture.md)): capture the signal at the moment of noticing, with operator effort ≤60 seconds for a typical case, then hand off to downstream skills. Pairs with `finding-triage` (next phase; classifies the signal), and ultimately with `spec-amend` / `spec-write` (downstream consumers that turn routed findings into spec changes)."
 ---
 
 # Finding Intake
