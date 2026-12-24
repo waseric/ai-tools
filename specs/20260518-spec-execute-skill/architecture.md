@@ -1,6 +1,7 @@
 # `spec-execute` Skill — Architecture and Protocol Specification
 
 > Status: Approved — CP-2 closed 2026-05-18
+> Superseded in part: §5.8 (session continuity, context budget) and §5.12 (dispatch mode), and references to them elsewhere, are retired by [dispatch-execution amendment 2026-12-23-1](../20260705-dispatch-execution/journal.md)
 > Date: 2026-05-18
 > Author: Eric Wasgatt (with AI assistance)
 > Audience: Maintainers of the `ai-tools` methodology skills — Eric Wasgatt, future contributors, and future AI agents picking up the skill set.

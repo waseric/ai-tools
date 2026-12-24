@@ -594,3 +594,7 @@ See [specs/20260518-cp2-batch-audit/journal.md](../20260518-cp2-batch-audit/jour
 
 The primary structured record for this amendment lives in the driving spec's journal — [specs/20260705-dispatch-execution/journal.md](../20260705-dispatch-execution/journal.md), the **P4** closeout entry — because dispatch-execution is where P4 is planned and its DoD verified. This is the **cross-spec companion entry** on the amended skill's own journal (mirroring the 2026-05-18-3 / 2026-05-19-1 cross-skill convention: the record lives once, at the driving spec, and is cross-referenced from the touched spec). See that entry for the DoD verification, the master/deploy sync evidence, and the design decisions.
 
+
+## 2026-12-23 — Amendment 2026-12-23-1 (companion)
+
+Retires §5.12 (dispatch option). Primary record: [dispatch-execution journal](../20260705-dispatch-execution/journal.md), amendment 2026-12-23-1.

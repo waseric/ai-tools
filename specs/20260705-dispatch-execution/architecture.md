@@ -1,6 +1,6 @@
 # Dispatch Execution — Architecture and Protocol Specification
 
-> Status: Approved — CP-1 closed 2026-07-05
+> Status: **Retired 2026-12-23** — dispatch mode is removed from the skills (journal, amendment 2026-12-23-1). Kept as history. Was: Approved — CP-1 closed 2026-07-05
 > Date: 2026-07-05
 > Author: Eric Wasgatt (with AI assistance)
 > Audience: Maintainers of the `ai-tools` methodology skills — Eric Wasgatt, future contributors, and future AI agent sessions executing or amending the skills. Written for the broadest reader: a cold AI agent session with no memory of the originating conversation.

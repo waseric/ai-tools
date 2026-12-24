@@ -762,3 +762,7 @@ This is a **single-artifact amendment** (the cross-skill four-step mechanics do 
 **After (§5.12 Cross-reference tail):** "… operator cues (dispatch-execution §5.9) are described in §5.13 and shipped as the SKILL.md OPERATOR CUES section."
 
 This is a **single-artifact amendment** (the cross-skill four-step mechanics do not apply): the paired master edits (OPERATOR CUES section + Phase 7/Phase 8/AMENDMENT PROTOCOL pointer notes) and deploy-copy sync are cross-reference follow-ups under this amendment ID, not parallel amendment records. One forward reference remains — the worker agent definition (P3). The dispatch-execution session journal carries the P2.5 task closeout separately.
+
+## 2026-12-23 — Amendment 2026-12-23-1 (companion)
+
+Retires §5.8 (session continuity, context budget) and §5.12 (dispatch mode). Primary record: [dispatch-execution journal](../20260705-dispatch-execution/journal.md), amendment 2026-12-23-1.

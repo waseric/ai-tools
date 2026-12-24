@@ -11,7 +11,6 @@ This repository is the master for that methodology. The artifacts here are consu
 | Path | Contents |
 |---|---|
 | `.agents/skills/<name>/SKILL.md` | Skill masters — the methodology as executable agent instructions |
-| `.agents/agents/<name>.md` | Agent definitions for dispatch-mode execution (`spec-worker`, `spec-reviewer`) |
 | `specs/` | Authoritative artifacts: constitution, design specs, feature specs, journals |
 | `specs/findings/` | The findings pipeline — observations made outside a review checkpoint |
 | `docs/` | Pre-spec research and strategy notes; input material, not doctrine |

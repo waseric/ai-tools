@@ -1,6 +1,6 @@
 ---
 name: spec-review
-lastUpdated: 2026-12-06
+lastUpdated: 2026-12-23
 description: Review work against a feature or design spec's Review Checkpoint — contract first, then the diff (or artifact); findings tagged blocker/important/advisory; fixed-format verdict (pass / pass with comments / changes requested / blocked) written to spec and journal. Use when a checkpoint triggers or for a structured review against a spec.
 ---
 
@@ -22,7 +22,6 @@ DIFF_RANGE: <e.g. main..feature/x, commit SHAs, or a PR URL>
 TASK_IDS_IN_SCOPE: <task IDs this checkpoint covers, from the spec>
 REVIEWER: <name or role>
 SPEC_REPO_ROOT: <optional; repo holding SPEC_PATH and JOURNAL_PATH, when not the codebase under review>
-REVIEW_EXECUTION: <optional; "inline" (default) | "dispatch". "inline": this session runs Phases 1–8. "dispatch": this session coordinates — a `spec-reviewer` subagent at the checkpoint's reviewer floor runs Phases 1–7 and returns findings + verdict; this session does Phase 8. Only the user sets this. See DISPATCH MODE.>
 ```
 
 ---
@@ -40,6 +39,7 @@ You verify that the implementation matches what the spec — the contract — sa
 5. **No new requirements.** Something the spec did not require is an advisory or a proposed amendment for the next iteration, never a block on this checkpoint. That discipline keeps specs bounded across reviewers and stops reviewer preference from silently expanding them.
 6. **The verdict is recorded** in spec and journal, in the fixed format — future sessions and agents find the outcome programmatically.
 7. **Verify against the diff, not the journal.** The journal is the implementer's claim; the diff is the evidence. No rubber-stamping from journal entries.
+8. **Review in this session.** Read the diff and reach the verdict yourself; never pass the review to a subagent, whatever your context length. Independence comes from a separate reviewer session that did not build the work.
 
 ## PHASE 1 — ORIENT
 
@@ -180,22 +180,6 @@ Whatever the outcome:
 - **Proposed amendments** go through `spec-amend`; a review never applies them silently.
 - **On `pass` / `pass with comments`**, state the next task ID per the dependency graph as the next session's pickup point.
 
-## DISPATCH MODE (REVIEW_EXECUTION: dispatch)
-
-This session is a thin **coordinator**; a disposable `spec-reviewer` subagent reviews in a fresh, isolated context. The contract is unchanged — checkpoint as source of truth, structured verdict, write-back — only who reads the diff changes.
-
-**Phase split.** The coordinator orients only far enough to find the checkpoint, its **reviewer floor** and the diff range; spawns the reviewer; then owns Phase 8 (write-back, routing amendments, the paired commit when `SPEC_REPO_ROOT` is set). It does not walk the diff. The reviewer runs Phases 1–7 on the checkpoint contract, journal and **full** diff (or artifact, for a design-spec checkpoint) and returns findings + verdict in the exact Phase 7 format as its final message. It cannot write back, spawn subagents or modify files — the agent definition enforces this.
-
-**Do not starve the reviewer.** It keeps the full diff-reading mandate. Dispatch buys isolation (a fresh, floor-correct context untainted by the session that produced the work) and a thin coordinator, not a thinner review.
-
-**Reviewer floor.** The spawned model meets or exceeds the checkpoint's declared reviewer floor; with none declared, use the coordinator's own model (or an operator-supplied one), never below. An unmeetable floor is a stop — emit the model-floor cue and wait.
-
-**Reviewer brief.** The reviewer starts cold, so the brief carries: `SPEC_PATH`, `JOURNAL_PATH` (plus `SPEC_REPO_ROOT` when multi-repo); `CHECKPOINT_ID` and its contract (quoted or path+anchor); `DIFF_RANGE`; `TASK_IDS_IN_SCOPE`; the reviewer floor being satisfied; the conventions pointer (repo `CLAUDE.md`(s) and any doctrine file they point to); the Phase 7 format. It orients from disk.
-
-**Write-back.** The coordinator runs Phase 8 unchanged, recording the returned verdict block first-hand. It never re-reviews or overrules findings — coordinator-side reviewing rebuilds the context isolation dispatch provides. Dispute a verdict by re-dispatching with an updated brief or escalating to the operator.
-
-**Back-out.** `REVIEW_EXECUTION: inline` (default) restores prior behavior; dispatch verdicts are format-identical to inline ones.
-
 ## OPERATOR CUES
 
 The verdict hands control to the operator (or next session). End with this block so they can act without reconstructing the framework:
@@ -213,9 +197,9 @@ Cue by outcome:
 - **`changes requested`** — what must be fixed, then re-invoke `/spec-review` on the same `CHECKPOINT_ID`.
 - **`blocked`** — the underlying issue; task pickup stays stopped until resolved.
 - **Spec amendments proposed** — `/spec-amend` with `SECTION` / `TRIGGER` from the finding (proposed here, applied there).
-- **Model-floor conflict** (dispatch) — the unmet reviewer floor, the checkpoint it blocks, and the choice: supply a compliant model or amend the floor.
+- **Model-floor conflict** — the unmet reviewer floor, the checkpoint it blocks, and the choice: supply a compliant model or amend the floor.
 
-The journal's Next-action line is the durable handoff; the cue is its ephemeral human rendering, never stored in the artifact. Cues apply in both modes.
+The journal's Next-action line is the durable handoff; the cue is its ephemeral human rendering, never stored in the artifact.
 
 ## REVIEWER NOTES
 

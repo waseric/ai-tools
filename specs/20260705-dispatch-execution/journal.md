@@ -289,3 +289,15 @@
 - *Consistency sweep clean* — **met.** master≡deploy across all 5 deliverables (`spec-execute/SKILL.md`, `spec-execute/receipt-schema.md`, `spec-review/SKILL.md`, `spec-worker.md`, `spec-reviewer.md`; `diff -q` clean, no stray deploy files); both skill masters carry only `name`/`lastUpdated`/`description` frontmatter (no harness keys gained); both agent definitions carry the allowed adapter keys (`disallowedTools`; `model` deliberately omitted); governing-spec↔skill-text vocabulary agreement confirmed by §4-term sweep (execution terms in the spec-execute pair, review terms in the spec-review pair, shared `EXECUTION`/`dispatch`/`inline` across both).
 - *Cold-read pass journaled* — **met.** Both agent definitions handed to fresh subagents with a sample brief (no other context); each correctly stated its task/reading order, DoD/review method, receipt/verdict obligations, and the full prohibition + stop-condition set from the definition alone (§8 cold-read criteria). `spec-worker` and `spec-reviewer` contracts are self-explanatory cold — zero contract gaps. This entry journals the pass.
 **Next action:** CP-2 closed; §9 Status line recorded. The dispatch surface (execute + review, agent definitions, defaults) is consistent, deployed, and cold-read-validated. Next gate is **CP-3 — Pilot acceptance**, which triggers after the P5 dogfood batch (§9): measure ending orchestrator context vs. the ~150k inline baseline, receipt fidelity (target 100%), floor compliance, and interrupt count (§8). Optional advisory follow-up: name `spec-worker` in the spec-execute master DISPATCH MODE for spawn-time clarity.
+
+## 2026-12-23 — Amendment 2026-12-23-1: dispatch mode retired
+
+**Trigger.** Operator, 2026-12-23: "time retire it entirely. No dispatch mode from here out." On context length, the same day: "It's important that the sessions themselves not be expected to assess their own context length -- it's never been accurate. They simply have to manage themselves knowing that they will be autocompacted."
+**Change.**
+- `spec-execute`: `EXECUTION`, DISPATCH MODE, the four phase notes and `receipt-schema.md` removed. Phase 8 (session continuity check, 80,000-token stop) replaced by a short "next task" step. New principle 9: the session that owns the task does it.
+- `spec-review`: `REVIEW_EXECUTION` and DISPATCH MODE removed. New principle 8: the reviewer reviews in its own session.
+- `spec-worker` and `spec-reviewer` agent definitions deleted, with their mentions in `CLAUDE.md` and `README.md`.
+**Kept.** Checkpoint autonomy, model floors, operator cues, evidence-backed closeouts. None of them depends on dispatch.
+**Properties served.** Batch autonomy and rework prevention. Trades against token economy as this spec defined it (small orchestrator context); long-lived sessions rely on prompt caching and compaction instead. That trade is not yet measured.
+**Impact.** CP-3 (pilot acceptance) will not run. Specs that name dispatch, a worker or `EXECUTION` are read as "the owning session does it"; they are not amended one by one.
+**Approver.** Operator, 2026-12-23 (quotes above).
