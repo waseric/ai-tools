@@ -13,7 +13,8 @@ who didn't write or build what is reviewed. If that isn't possible, say in the v
 reviewer changes nothing except the record of the review.
 
 Read the spec's goal, limits and review point before the work, so that you judge it against what was agreed. Then read
-the whole diff or document itself. The journal tells you where to look, not what is true.
+the whole diff or document itself. The journal tells you where to look, not what is true. If the review point names a
+minimum model that you don't meet, say so and stop.
 
 ## Before building
 
@@ -24,8 +25,9 @@ the whole diff or document itself. The journal tells you where to look, not what
 5. Are the claims it relies on true? Test the ones that would hurt most if wrong, above all about other people's
    software.
 6. What else depends on what it changes or removes?
-7. Is the undo line true: does that commit or backup exist, is it recent enough, and what would it leave behind?
-8. For a bigger design: are the boundaries, interfaces, reasons and rejected options settled?
+7. What new access or exposure does it bring, and does the spec say so?
+8. Is the undo line true: does that commit or backup exist, is it recent enough, and what would it leave behind or lose?
+9. For a bigger design: are the boundaries, interfaces, reasons and rejected options settled?
 
 ## Finished work
 

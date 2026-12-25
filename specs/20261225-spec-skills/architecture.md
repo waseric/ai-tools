@@ -75,8 +75,8 @@ of them and each stub would load in every session.
 2. **They work on a real, small job.** One session writes the spec, another builds it and a third reviews it. Each
    question or change caused by something missing from the spec is recorded, and none is about the design. After losing
    its context, one of them states the goal, limits and next step correctly from the files.
-3. **An old spec still works.** A session continues a spec written with the older skills, with its journal blocks,
-   without converting it.
+3. **An old spec still works.** On paper, a session continues a spec written with the older skills that has an open
+   question, task status, journal blocks and a review point still to come. It converts nothing.
 4. **They stand alone.** In a repo with no specs and no team rules, `spec-write` produces a usable spec and asks the
    user for approval.
 

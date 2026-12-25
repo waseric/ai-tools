@@ -15,8 +15,9 @@ the approver is the user.
 ## Before the first step
 
 - The spec is approved. If it isn't, get approval first.
-- You know its goal, its limits, the next step, and the latest journal entry. Older specs may be long: read those parts,
-  then what the step points to.
+- You know its goal, its limits, the next step, any open question due before that step, and the latest journal entry.
+  Older specs may be long: read those parts, then what the step points to. Some of their limits are under
+  "Non-functional Requirements".
 - What the journal says is done really is done. Check it against the commits and the running system, and correct the
   journal if it isn't.
 
@@ -26,7 +27,7 @@ Work in small steps: build it, test it, put it in, check the result, go on. A st
 
 - **it does what the spec says and no more.** Report anything else you notice, and don't fix it here;
 - **its check was run and passed.** Look at the result itself. "No error" is not a pass. If a check can't be run, say
-  so;
+  so. The repo's existing tests and checks still pass;
 - **it is committed,** citing the spec and the step. If the spec and the code are in different repos, commit in both and
   cite the step in each;
 - **the journal has an entry,** in the same commit where possible.
@@ -42,8 +43,9 @@ Work in small steps: build it, test it, put it in, check the result, go on. A st
 
 If the spec has no steps, use its name in place of the ID. Entries are added, never rewritten. If the journal has a
 `## Current State` block, update it with each entry. If it has a `## Grammar` block, use the heading forms given there.
-Record rulings and decisions when they happen, in the user's own words where they bind the work. Say where a secret is
-kept, never what it is, and leave secrets out of quoted output.
+If the spec keeps a status for each step, update that too. Record rulings and decisions when they happen, in the user's
+own words where they bind the work. Say where a secret is kept, never what it is, and leave secrets out of quoted
+output.
 
 A session can lose its memory at any time. The next one must be able to carry on from the spec and the journal alone.
 
@@ -73,15 +75,18 @@ Don't build around it. Stop that step, change the spec with `spec-write`, then g
 agreed, rewrite the passage everywhere it appears, and add a journal entry saying what changed, why and who agreed.
 Older specs call this `spec-amend`.
 
-If something fails after it goes in, undo it as the spec says, tell the user, and record what happened.
+If something fails after it goes in, undo it as the spec says, if that was approved and loses nothing written since.
+Otherwise stop and ask. Either way, tell the user and record what happened.
 
 ## Closing the spec
 
 - The spec's checks pass on what is live.
 - **The spec matches what was built.** Compare every name, path, interface, step and claim with the real thing, and
   correct the spec. Facts first learned by running it belong there too.
-- The order of work is gone from the spec. Steps someone would need to do it again stay.
+- After the last review, the order of work is removed. Steps someone would need to do it again stay. An older spec with
+  a task list keeps it.
+- Guides and runbooks that describe the old behaviour are corrected.
 - Temporary files, access and test setups are removed, after any review that needs them has passed.
 - Whoever supports it knows it is live and where the spec is.
 - Anything left over is listed with who has it.
-- The status line says `Built`, and everything is committed.
+- The status line says `Built`, or stays `Approved` for a design that outlives the job, and everything is committed.

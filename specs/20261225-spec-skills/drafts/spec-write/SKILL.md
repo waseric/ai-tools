@@ -31,8 +31,8 @@ assuming.
 | **Limits** | What must not change, what someone might expect but is out of scope, and which earlier decisions bind it. A need such as speed, privacy or compatibility goes here if it shapes the design, stated so that it can be checked |
 | **The change** | The design: parts, boundaries, interfaces, names and formats. Give the reason wherever someone might choose differently, and the options rejected |
 | **Checks** | How anyone can see that the goal is met: a command or observation, and the result to expect |
-| **Undo** | One line: the commit or existing backup to go back to, that it is recent enough, and what it leaves behind, such as database rows |
-| **Support** | Who looks after it, where to look when it fails, and how it is retired |
+| **Undo** | One line: the commit or existing backup to go back to, that it is recent enough, and what it leaves behind or loses, such as database rows |
+| **Support** | Who looks after it, how anyone would notice that it failed, where to look, and how it is retired |
 
 These are contents, not fixed headings. Add anything else only when it holds something, and never leave a section empty.
 Someone must be able to build from the spec without this conversation, so state what it depends on or link to it.
@@ -41,10 +41,12 @@ Where they apply, also say:
 
 - **What else depends on it.** When something shared is changed or removed, name its other users and how you looked for
   them.
+- **Who or what gains access,** what becomes reachable, and which secrets it uses.
 - **What was tested.** For each claim about how existing code or someone else's software behaves, test it or cite the
   source and version. Mark the rest "not tested". Say how the test setup differs from production.
 - **What an interrupted or repeated run leaves behind**, for anything that can be killed halfway or run twice.
 - **Exact production steps:** the command, the expected result, and the check afterwards.
+- **What is still open,** who answers it, and before which step.
 - **What can't be reversed,** and the check to make just before it. Build more undo than the one line only for a named,
   realistic risk that git and backups don't cover.
 
@@ -55,7 +57,7 @@ never what it is. Finish lines are something you can check or a named event, nev
 
 A change that goes in all at once needs no list. Otherwise use small steps, `T-01`, `T-02` and so on, that can each be
 put in and checked. Each one says what will be true, how to check it, and which steps it needs first. If the repo sets a
-minimum model for work, name it on the step.
+minimum model for work, name it on the step or review point.
 
 Add a review point, `CP-1` and so on, where a mistake would be expensive or can't be undone. Say what is reviewed, when,
 and what must be true to go on. Anything the review needs to look at is kept until the review has passed.
@@ -87,7 +89,7 @@ on that signal (tested on staging, same version), so no restart is needed. Rejec
 **Check.** `sudo logrotate -d /etc/logrotate.d/import` prints no error. The day after, `import.log.1.gz` exists and `import.log` is growing.
 **Not tested.** Rotation during an import. Staging has no overnight import.
 **Undo.** Delete that file and revert the commit. Logs already rotated stay.
-**Support.** The operations team. If the disk fills, look at `/var/lib/logrotate/status`. Delete the file when the importer goes.
+**Support.** The operations team. The disk alert fires if it stops working. Look at `/var/lib/logrotate/status`. Delete the file when the importer goes.
 ```
 
 ## Files
@@ -95,7 +97,8 @@ on that signal (tested on staging, same version), so no restart is needed. Rejec
 - `specs/<YYYYMMDD>-<name>/`, or the date form the repo already uses, holds `feature.md`, or `architecture.md` for a
   design that outlives one job.
 - `journal.md` beside it holds the history. The spec holds none.
-- The spec has one status line: `> Status: Draft`, `Approved`, `Built`, `Superseded by <link>` or `Retired`.
+- The spec has one status line: `> Status: Draft`, `Approved`, `Built`, `Superseded by <link>` or `Retired`. `Built` is
+  for a job. A design that outlives one job stays `Approved` while it is in force.
 - A job across several repos has one spec. It names the repo and branch where each part lands.
 
 A journal entry starts `## <YYYY-MM-DD> — <event>`. Entries are added, never rewritten. Record decisions and approvals

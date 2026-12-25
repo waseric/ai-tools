@@ -11,17 +11,17 @@ in fewer words.
 | Read the repo's conventions first; ask before assuming | Kept: the repo's rules win, ask only what would change the result, list assumptions |
 | Question grades: blocker, important, minor | Cut. Only questions that change the result are asked |
 | 14 fixed headings | Replaced by six contents with free headings, and others only when they hold something |
-| Non-functional requirements | "Limits", when they shape the design and can be checked |
+| Non-functional requirements | "Limits", when they shape the design and can be checked. Security is asked for by name: who gains access, what becomes reachable, which secrets. How a failure shows is in "Support" |
 | Rejected options and reasons | Kept in "The change" |
 | Task fields: ID, scope, acceptance criteria, tests, done, dependencies | Three: what will be true, how to check it, which steps come first. The ID form is kept |
 | Task size, `TIME_BUDGET` | Cut. `TIME_BUDGET` was never used. A step is small enough when it can be put in and checked by itself |
-| Minimum model per task | Kept where the repo sets one |
+| Minimum model per task and review point | Kept where the repo sets one |
 | Test strategy section | "Checks", plus tested, not tested, and how the test setup differs from production |
 | Review checkpoints: trigger, focus, exit criteria | Kept as "review point" with the same `CP-N` ID: when, what, and what must be true |
 | Risks section | Cut as a section. The risks that caused later changes are asked for by name: other users of a shared thing, test against production, interrupted runs, steps that can't be undone |
-| Rollout and rollback, feature-flag line | Exact production steps, and one line of undo |
+| Rollout and rollback, feature-flag line | Exact production steps, and one line of undo that also says what it would lose |
 | Out of scope | "Limits" |
-| Open questions with six fields | Cut as a form. Questions are settled before approval. One that stays open is written where it matters, as "not tested" or with who will answer it |
+| Open questions with six fields | Cut as a form. The spec says what is still open, who answers it and before which step, and `spec-execute` looks for it |
 | References: authoritative or inspirational | Cut as a section. Link where the reader needs it |
 | Check claims about other software, with source and date | Kept: test it, or cite the source and version; mark the rest |
 | Property-based tests; pattern per component | Cut. Absent or "none" in every spec that was searched |
@@ -62,7 +62,9 @@ committed. The last answers the finding
 | Stay within scope; no silent deviation | Kept |
 | Paired commits for two repos | Kept |
 | Closeout entry fields | Four: done, checked, not tested, next. Files changed and hashes come from the commits |
-| Task status updated in the spec | Cut. The journal has it |
+| Task status updated in the spec | Cut for new specs, because the journal has it. A spec that already keeps it is kept up to date |
+| Existing tests, lint and type checks still pass | Kept |
+| Documentation updated | Kept, at close |
 | Compare the journal with reality on resuming | Kept |
 | `OPERATOR CUES` block | The form is cut, the outcome kept: what happened, the one decision, exact steps, expected result |
 | Stop below the minimum model | Kept |
@@ -77,8 +79,8 @@ New: a check just before anything that can't be undone, and the comparison of sp
 | --- | --- |
 | Contract first, then the full diff | Kept |
 | Verify against the work, not the journal | Kept |
-| `[blocker]`, `[important]`, `[advisory]` | Kept, with the same meanings. `[ok]` is now a line under "Checked" |
-| Four outcomes | Kept. An important finding now gives "changes requested", which is how reviews have used it |
+| `[blocker]`, `[important]`, `[advisory]` | Kept. The meaning of `[important]` changes, see the next line. `[ok]` is now a line under "Checked" |
+| Four outcomes | Kept, with one change. An important finding used to allow a pass with comments. It now gives "changes requested", because a review ends when only advisories are left. Review points already closed stay closed |
 | Differences between spec and work are findings | Kept, in both directions |
 | Adds no requirements | Kept |
 | Every acceptance criterion has a test, cited by name | Now "does each check pass when you run it?". A missing check is something the spec asks for that is missing |
@@ -86,6 +88,7 @@ New: a check just before anything that can't be undone, and the comparison of sp
 | Exit criteria met or not met | "Checked" |
 | Result written to the spec and the journal | The journal, and the spec only where it already keeps one |
 | Review in one's own session, never through a subagent | Cut, because it says how to work. The reviewer is someone who didn't do the work; a repo can say more |
+| Reviewer's minimum model | Kept |
 | Self-review allowed | Kept, and the verdict must say so |
 
 New: the review before building, trying to break the claims, saying what wasn't checked, and ending at advisories. The
