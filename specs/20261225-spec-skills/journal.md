@@ -25,3 +25,10 @@ and lists are corrected.
 - **Corrected explanation:** an important finding giving "changes requested" is a change from the old skill, and is now
   listed as one.
 - **Next:** the reviewer checks the corrections.
+
+## 2026-12-25 — Second review, at `542e03b`
+
+**Verdict:** pass with comments. All thirteen findings are closed. The review covers the text only.
+
+- **Not tested:** checks 2 to 4 in [architecture.md](architecture.md#checks).
+- **Next:** those checks, then the maintainer's go for the switch.
